@@ -4,6 +4,7 @@ import com.ecommerce.customerservice.dto.CustomerRequest;
 import com.ecommerce.customerservice.dto.CustomerResponse;
 import com.ecommerce.customerservice.dto.KycRequest;
 import com.ecommerce.customerservice.dto.KycResponse;
+import com.ecommerce.customerservice.exceptions.CustomerNotFoundException;
 import com.ecommerce.customerservice.mapping.Mapper;
 import com.ecommerce.customerservice.model.Address;
 import com.ecommerce.customerservice.model.Customer;
@@ -49,7 +50,7 @@ public class CustomerService {
     }
 
     public CustomerResponse updateCustomer(Long customerId, CustomerRequest request) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException("Customer not found with id: " + customerId));
+        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + customerId));
         modifyCustomer(customer,request);
         customerRepository.save(customer);
         return map.toCustomerResponse(customer);
@@ -70,7 +71,7 @@ public class CustomerService {
     }
 
     public KycResponse addKyc(Long customerId, @Valid KycRequest kycRequest) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException("Customer not found with id: " + customerId));
+        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + customerId));
         KycDocument kycDocument = map.toKycDocument(kycRequest);
         kycDocument.setCustomer(customer);
         KycDocument savedKycDocument = kycDocumentRepository.save(kycDocument);

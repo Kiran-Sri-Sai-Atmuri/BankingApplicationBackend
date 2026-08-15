@@ -39,6 +39,8 @@ public class Account {
     private BigDecimal balance;
     private String branchCode;
     @Enumerated(EnumType.STRING)
+    private Status status;
+    @Enumerated(EnumType.STRING)
     private AccountType accountType;
     @Builder.Default
     @Enumerated(EnumType.STRING)

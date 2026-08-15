@@ -1,15 +1,16 @@
 package com.ecommerce.accountservice.dto;
 
 import com.ecommerce.accountservice.model.AccountType;
-import com.ecommerce.accountservice.model.RelationshipType;
 import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
 
 public record AccountRequest(
         @NotNull(message = "Branch code should not be null")
         String branchCode,
         @NotNull(message = "Account type should not be null")
         AccountType accountType,
-        @NotNull(message = "Relationship type should not be null")
-        RelationshipType relationshipType
+        List<AccountHolderRequest> accountHolders
+
 ) {
 }

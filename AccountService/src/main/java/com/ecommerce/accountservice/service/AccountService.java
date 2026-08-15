@@ -1,16 +1,15 @@
 package com.ecommerce.accountservice.service;
 
 import com.ecommerce.accountservice.clients.CustomerClient;
+import com.ecommerce.accountservice.dto.AccountHolderRequest;
 import com.ecommerce.accountservice.dto.AccountRequest;
 import com.ecommerce.accountservice.dto.AccountResponse;
 import com.ecommerce.accountservice.dto.CustomerResponse;
 import com.ecommerce.accountservice.exceptions.AccountNotFoundException;
+import com.ecommerce.accountservice.exceptions.BusinessException;
 import com.ecommerce.accountservice.exceptions.CustomerNotFoundException;
 import com.ecommerce.accountservice.mapping.Mapper;
-import com.ecommerce.accountservice.model.Account;
-import com.ecommerce.accountservice.model.AccountHolder;
-import com.ecommerce.accountservice.model.ChangeStatus;
-import com.ecommerce.accountservice.model.Status;
+import com.ecommerce.accountservice.model.*;
 import com.ecommerce.accountservice.repository.AccountHolderRepository;
 import com.ecommerce.accountservice.repository.AccountRepository;
 import jakarta.validation.Valid;
@@ -18,9 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,24 +30,59 @@ public class AccountService {
     private final Mapper map;
     Random random = new Random();
     public AccountResponse addAccount(Long customerId, @Valid AccountRequest request) {
-        CustomerResponse customer = customerClient.getCustomerById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer Not Found with id : " + customerId));
+        int count = 0;
+        CustomerResponse primaryAccountHolder = null;
+        List<CustomerResponse> customers = new ArrayList<>();
+        for(AccountHolderRequest accountHolderRequest : request.accountHolders()){
+            CustomerResponse customer = customerClient.getCustomerById(accountHolderRequest.customerId()).orElseThrow(() -> new CustomerNotFoundException("Customer Not Found with id: " + accountHolderRequest.customerId()));
+            if(accountHolderRequest.relationshipType() == RelationshipType.PRIMARY){
+                if(count != 1){
+                    primaryAccountHolder = customer;
+                    count++;
+                } else {
+                    throw new BusinessException("Account must have only one PRIMARY customer");
+                }
+            }
+            else{
+                customers.add(customer);
+            }
+        }
+        if(primaryAccountHolder == null){
+            throw new BusinessException("Account must have at least one PRIMARY customer");
+        }
         Account account = map.toAccount(request);
-        account.setCustomerId(customer.id());
-        account.setAccountNumber(random.nextLong(100000,9999999)+"");
+        account.setCustomerId(primaryAccountHolder.id());
+        account.setAccountNumber(random.nextLong(1000000,9999999)+"");
         account.setBalance(BigDecimal.ZERO);
         account.setStatus(Status.ACTIVE);
+        if(customers.isEmpty())
+            account.setAccountMode(AccountMode.REGULAR);
+        else
+            account.setAccountMode(AccountMode.JOINT);
         Account savedAccount = accountRepository.save(account);
-        AccountHolder accountHolder = AccountHolder
-                .builder()
-                .customerId(customer.id())
-                .relationshipType(request.relationshipType())
+
+        AccountHolder primaryHolder = AccountHolder.builder()
+                .customerId(primaryAccountHolder.id())
+                .relationshipType(RelationshipType.PRIMARY)
                 .account(savedAccount)
                 .build();
-        AccountHolder savedAccountHolder = accountHolderRepository.save(accountHolder);
-        account.setAccountHolder(savedAccountHolder);
-        accountRepository.save(account);
+        AccountHolder savedPrimaryHolder = accountHolderRepository.save(primaryHolder);
+        account.getAccountHolder().add(savedPrimaryHolder);
 
+        for (CustomerResponse customer : customers){
+            AccountHolder accountHolder = AccountHolder.builder()
+                    .customerId(customer.id())
+                    .relationshipType(RelationshipType.JOINT)
+                    .account(savedAccount)
+                    .build();
+            AccountHolder savedAccountHolder = accountHolderRepository.save(accountHolder);
+            account.getAccountHolder().add(savedAccountHolder);
+
+        }
+
+        accountRepository.save(savedAccount);
         return map.toAccountResponse(savedAccount);
+
     }
 
     public AccountResponse getAccountByAccountNUmber(String accountNumber) {

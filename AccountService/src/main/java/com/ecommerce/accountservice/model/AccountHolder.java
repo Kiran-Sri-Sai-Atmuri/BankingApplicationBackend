@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * account_holders   -- supports joint accounts
@@ -28,7 +27,7 @@ public class AccountHolder {
 
     @Enumerated(EnumType.STRING)
     private RelationshipType relationshipType;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "account_id")
     @JsonIgnore
     private Account account;

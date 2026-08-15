@@ -11,6 +11,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * accounts
@@ -42,6 +44,8 @@ public class Account {
     private Status status;
     @Enumerated(EnumType.STRING)
     private AccountType accountType;
+    @Enumerated(EnumType.STRING)
+    private AccountMode accountMode;
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private Currency currency = Currency.INR;
@@ -51,7 +55,8 @@ public class Account {
     @LastModifiedDate
     @Column(insertable = false)
     private LocalDateTime updatedAt;
-    @OneToOne(mappedBy = "account")
-    private AccountHolder accountHolder;
+    @OneToMany(mappedBy = "account")
+    @Builder.Default
+    private List<AccountHolder> accountHolder = new ArrayList<>();
 
 }

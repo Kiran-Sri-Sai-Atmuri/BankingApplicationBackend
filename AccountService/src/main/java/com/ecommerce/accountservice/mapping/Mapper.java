@@ -3,7 +3,6 @@ package com.ecommerce.accountservice.mapping;
 import com.ecommerce.accountservice.dto.AccountHolderResponse;
 import com.ecommerce.accountservice.dto.AccountRequest;
 import com.ecommerce.accountservice.dto.AccountResponse;
-import com.ecommerce.accountservice.dto.CustomerResponse;
 import com.ecommerce.accountservice.model.Account;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
@@ -24,10 +23,10 @@ public class Mapper {
                 .customerId(savedAccount.getCustomerId())
                 .accountNumber(savedAccount.getAccountNumber())
                 .balance(savedAccount.getBalance())
+                .accountMode(savedAccount.getAccountMode())
                 .branchCode(savedAccount.getBranchCode())
                 .accountType(savedAccount.getAccountType())
                 .currency(savedAccount.getCurrency())
-                .relationshipType(savedAccount.getAccountHolder().getRelationshipType())
                 .build();
     }
 }

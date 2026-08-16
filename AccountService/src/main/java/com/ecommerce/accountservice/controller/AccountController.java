@@ -45,5 +45,8 @@ public class AccountController {
         service.changeStatus(accountNumber,status);
         return ResponseEntity.noContent().build();
     }
-
+    @PutMapping("/{number}/balance")
+    public ResponseEntity< String > updateBalance(@PathVariable("number") String accountNumber,@RequestBody BigDecimal amount){
+        return ResponseEntity.ok(service.updateBalance(accountNumber,amount));
+    }
 }

@@ -1,3 +1,22 @@
 spring:
   application:
-    name: transactionService
+    name: transaction-service
+  datasource:
+
+    url: jdbc:mysql://localhost:3306/transactions_db
+    username: root
+    password: Kiran@333
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.MySQLDialect
+logging:
+  file:
+    name: ./logs/${spring.application.name}.log
+server:
+  port: 8083

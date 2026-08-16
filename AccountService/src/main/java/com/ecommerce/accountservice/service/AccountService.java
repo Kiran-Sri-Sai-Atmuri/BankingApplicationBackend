@@ -107,4 +107,13 @@ public class AccountService {
             accountRepository.save(account);
         }
     }
+
+    public String updateBalance(String accountNumber, BigDecimal amount) {
+        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account Not found with number " + accountNumber));
+        if(amount.compareTo(BigDecimal.ZERO) < 0)
+            return "failed";
+        account.setBalance(amount);
+        accountRepository.save(account);
+        return "success";
+    }
 }

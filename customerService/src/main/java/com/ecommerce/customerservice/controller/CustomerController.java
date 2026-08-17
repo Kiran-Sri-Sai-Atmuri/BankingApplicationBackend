@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
  * POST /customers/{id}/kyc
  */
 @RestController
-@RequestMapping("/api/customers")
+@RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
 @Slf4j
 public class CustomerController {

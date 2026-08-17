@@ -11,6 +11,7 @@
         <option value="$PROJECT_DIR$/loanService/pom.xml" />
         <option value="$PROJECT_DIR$/configServer/pom.xml" />
         <option value="$PROJECT_DIR$/discoveryServer/pom.xml" />
+        <option value="$PROJECT_DIR$/gatewayService/pom.xml" />
       </list>
     </option>
   </component>

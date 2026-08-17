@@ -1,3 +1,6 @@
+networks:
+  banking:
+    driver: bridge
 services:
   openTelemetry:
     image: otel/opentelemetry-collector
@@ -5,15 +8,42 @@ services:
       - ./config.yaml:/etc/otelcol/config.yaml
       - ./otel-data:/otel-data
     ports:
-      - "1888:1888" # pprof extension
-      - "8890:8888" # Prometheus metrics exposed by the Collector
-      - "8889:8889" # Prometheus exporter metrics
-      - "13133:13133" # health_check extension
       - "4317:4317" # OTLP gRPC receiver
       - "4318:4318" # OTLP http receiver
-      - "55679:55679" # zpages extension
+    networks:
+      - banking
   redis:
     image: redis:latest
     ports:
       - "6379:6379"
     restart: unless-stopped
+    networks:
+      - banking
+#  keycloak:
+#    image: quay.io/keycloak/keycloak:26.7.0
+#    environment:
+#      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+#      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+#    command: start-dev
+#    ports:
+#      - "8080:8080"
+#    networks:
+#      - banking
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on: [ zookeeper ]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+

@@ -1,21 +1,5 @@
 spring:
+  config:
+    import: optional:configserver:http://localhost:8888
   application:
     name: card-service
-  datasource:
-    url: jdbc:mysql://localhost:3306/card_db
-    username: root
-    password: Kiran@333
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  jpa:
-    database-platform: org.hibernate.dialect.MySQLDialect
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-server:
-  port: 8084
-logging:
-  file:
-    name: ./logs/${spring.application.name}.log

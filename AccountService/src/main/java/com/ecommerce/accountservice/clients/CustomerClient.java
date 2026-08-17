@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Optional;
 
-@FeignClient(name = "customer-service" , url = "http://localhost:8081/api/customers")
+@FeignClient(name = "customer-service")
 public interface CustomerClient {
 
     @GetMapping("/{id}")

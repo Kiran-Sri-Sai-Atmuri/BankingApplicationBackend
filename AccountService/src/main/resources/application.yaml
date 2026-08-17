@@ -1,21 +1,5 @@
 spring:
+  config:
+    import: optional:configserver:http://localhost:8888
   application:
     name: account-service
-  datasource:
-    url: jdbc:mysql://localhost:3306/accounts_db
-    username: root
-    password: Kiran@333
-  jpa:
-    database-platform: org.hibernate.dialect.MySQLDialect
-    hibernate:
-
-      ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: true
-    show-sql: true
-server:
-  port: 8082
-logging:
-  file:
-    name: ./logs/${spring.application.name}.log

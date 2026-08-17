@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: File:///D:\Projects\BankingApplication\configServer\src\main\resources\configurations
+  profiles:
+    active: native
+server:
+  port: 8888

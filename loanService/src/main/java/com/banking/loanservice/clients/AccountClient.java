@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Optional;
 
-@FeignClient(name = "account-service" ,url = "http://localhost:8082/api/v1/accounts")
+@FeignClient(name = "account-service")
 public interface AccountClient {
     @GetMapping("/{accountNumber}")
     Optional<AccountResponse> getAccountByAccountNUmber(@PathVariable String accountNumber);

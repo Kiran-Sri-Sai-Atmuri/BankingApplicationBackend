@@ -1,0 +1,35 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  batch:
+exporters:
+  debug:
+    verbosity: basic
+  # Data sources: traces, metrics, logs
+#  file/metrics:
+#    path: ./otel-data/metrics.json
+#  file/traces:
+#    path: ./otel-data/traces.json
+#  file/logs:
+#    path: ./otel-data/logs.json
+  otlp_http:
+    endpoint: https://otlp-gateway-prod-ap-south-1.grafana.net/otlp
+    headers:
+      Authorization: Basic MTc5MTI4NTpnbGNfZXlKdklqb2lNVGc0TURJeE9DSXNJbTRpT2lKaVlXNXJhVzVuWVhCd2JHbGpZWFJwYjI0aUxDSnJJam9pT1RFeFVqaERNRXc1TlVOTVpHMTZNa3RTT1dNNFRXcFVJaXdpYlNJNmV5SnlJam9pY0hKdlpDMWhjQzF6YjNWMGFDMHhJbjE5
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug,otlp_http]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug,otlp_http]
+    logs:
+      receivers: [otlp]
+      exporters: [debug,otlp_http]

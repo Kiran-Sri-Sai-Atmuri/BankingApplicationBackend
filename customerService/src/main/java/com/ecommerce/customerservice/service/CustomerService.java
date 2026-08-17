@@ -16,6 +16,7 @@ import com.ecommerce.customerservice.repository.KycDocumentRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ public class CustomerService {
     private final KycDocumentRepository kycDocumentRepository;
     private final Mapper map;
 
-
+    @CachePut(value = "customer" , key = "#result.id()")
     public CustomerResponse addCustomer(@Valid CustomerRequest request) {
         Customer customer = map.toCustomer(request);
         customer.setKycStatus(KycStatus.PENDING);
@@ -43,12 +44,14 @@ public class CustomerService {
         return map.toCustomerResponse(savedCustomer);
     }
 
+    @CachePut(value = "customer" , key = "#result.id()")
     public CustomerResponse getCustomerById(Long customerId) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new RuntimeException("Customer not found with id: " + customerId));
 
         return map.toCustomerResponse(customer);
     }
 
+    @CachePut(value = "customer" , key = "#result.id()")
     public CustomerResponse updateCustomer(Long customerId, CustomerRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + customerId));
         modifyCustomer(customer,request);
@@ -70,6 +73,7 @@ public class CustomerService {
 
     }
 
+    @CachePut(value = "customer" , key = "#customerId")
     public KycResponse addKyc(Long customerId, @Valid KycRequest kycRequest) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer not found with id: " + customerId));
         KycDocument kycDocument = map.toKycDocument(kycRequest);

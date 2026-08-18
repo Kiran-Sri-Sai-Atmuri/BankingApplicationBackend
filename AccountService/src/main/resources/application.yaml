@@ -3,3 +3,26 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: account-service
+resilience4j:
+  retry:
+    instances:
+      customer-service:
+        max-attempts: 3
+        wait-duration: 3s
+  circuitbreaker:
+    instances:
+      customer-service:
+        sliding-window-size: 5
+        sliding-window-type: count_based
+        minimum-number-of-calls: 5
+        wait-duration-in-open-state: 5s
+        automatic-transition-from-open-to-half-open-enabled: true
+        failure-rate-threshold: 50
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+  ratelimiter:
+    instances:
+      customer-service:
+        limit-for-period: 2
+        limit-refresh-period: 10s
+        timeout-duration: 0s

@@ -17,10 +17,13 @@ import com.banking.loanservice.repository.EmiScheduleRepository;
 import com.banking.loanservice.repository.LoanRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LoanService {
@@ -30,6 +33,7 @@ public class LoanService {
     private final LoanRepository loanRepository;
     private final EmiScheduleRepository emiScheduleRepository;
     private final Mapper map;
+    private final KafkaTemplate<String,LoanResponse> kafkaTemplate;
 
 
     public LoanResponse applyLoan(@Valid LoanRequest request) {
@@ -49,14 +53,20 @@ public class LoanService {
         loan.setStatus(Status.APPLIED);
         Loan savedLoan = loanRepository.save(loan);
 
-        return map.toLoanResponse(savedLoan);
+        LoanResponse loanResponse = map.toLoanResponse(savedLoan);
+        kafkaTemplate.send("loan-applied",loanResponse.id().toString(),loanResponse);
+        log.info("Loan Applied Notification sent to customer with id : {}",loanResponse.customerId());
+        return loanResponse;
     }
 
     public LoanResponse approveLoan(Long loanId) {
         Loan loan = loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException("Loan not found with id: " + loanId));
         loan.setStatus(Status.APPROVED);
         Loan savedLoan = loanRepository.save(loan);
-        return map.toLoanResponse(savedLoan);
+        LoanResponse loanResponse = map.toLoanResponse(savedLoan);
+        kafkaTemplate.send("loan-approved",loanResponse.id().toString(),loanResponse);
+        log.info("Loan Approved Notification sent to customer with id : {}",loanResponse.customerId());
+        return loanResponse;
     }
 
     public LoanResponse getLoan(Long loanId) {

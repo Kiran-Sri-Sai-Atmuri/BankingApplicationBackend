@@ -19,11 +19,20 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
-        <module name="loanService" />
         <module name="customerService" />
         <module name="cardService" />
         <module name="AccountService" />
         <module name="transactionService" />
+      </profile>
+      <profile name="Annotation profile for notificationService" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="loanService" />
+        <module name="notificationService" />
       </profile>
     </annotationProcessing>
   </component>
@@ -36,6 +45,7 @@
       <module name="discoveryServer" options="-parameters" />
       <module name="gatewayService" options="-parameters" />
       <module name="loanService" options="-parameters" />
+      <module name="notificationService" options="-parameters" />
       <module name="transactionService" options="-parameters" />
     </option>
   </component>

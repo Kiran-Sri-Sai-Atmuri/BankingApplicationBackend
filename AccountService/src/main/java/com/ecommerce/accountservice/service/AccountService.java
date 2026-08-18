@@ -12,9 +12,13 @@ import com.ecommerce.accountservice.mapping.Mapper;
 import com.ecommerce.accountservice.model.*;
 import com.ecommerce.accountservice.repository.AccountHolderRepository;
 import com.ecommerce.accountservice.repository.AccountRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -29,6 +33,10 @@ public class AccountService {
     private final CustomerClient customerClient;
     private final Mapper map;
     Random random = new Random();
+
+    @CircuitBreaker(name = "customer-service",fallbackMethod = "circuitBreakerFallbackCustomerService")
+//    @Retry(name = "customer-service",fallbackMethod = "circuitBreakerFallbackCustomerService")
+//    @RateLimiter(name = "customer-service",fallbackMethod = "circuitBreakerFallbackCustomerService")
     public AccountResponse addAccount(Long customerId, @Valid AccountRequest request) {
         int count = 0;
         CustomerResponse primaryAccountHolder = null;
@@ -108,6 +116,7 @@ public class AccountService {
         }
     }
 
+    @Transactional
     public String updateBalance(String accountNumber, BigDecimal amount) {
         Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account Not found with number " + accountNumber));
         if(amount.compareTo(BigDecimal.ZERO) < 0)
@@ -115,5 +124,10 @@ public class AccountService {
         account.setBalance(amount);
         accountRepository.save(account);
         return "success";
+    }
+
+    public AccountResponse circuitBreakerFallbackCustomerService(Long customerId, AccountRequest request, Exception exception){
+        System.out.println("Customer service is unavailable at this moment");
+        return null;
     }
 }

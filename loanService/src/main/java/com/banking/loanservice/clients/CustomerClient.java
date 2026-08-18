@@ -10,6 +10,6 @@ import java.util.Optional;
 @FeignClient(name = "customer-service")
 public interface CustomerClient {
 
-    @GetMapping("/{id}")
+    @GetMapping("/api/v1/customers/{id}")
     Optional<CustomerResponse> getCustomerById(@PathVariable("id") Long customerId);
 }
